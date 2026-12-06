@@ -22,8 +22,8 @@ export async function classify(win){
 export class Tally{constructor(){this.m=new Map()}
  add(ds){for(const d of ds){const e=this.m.get(d.id)||{id:d.id,hits:0,best:0};e.hits++;e.best=Math.max(e.best,d.score);this.m.set(d.id,e)}}
  top(ob){return validate([...this.m.values()].sort((a,b)=>b.hits-a.hits).map(e=>({id:e.id,sure:e.hits>=3})),ob).slice(0,3)}}
-export async function resample(x,from){if(from===RATE)return x;
- const c=new OfflineAudioContext(1,Math.round(x.length*RATE/from),RATE),b=c.createBuffer(1,x.length,from);b.copyToChannel(x,0);
+export async function resample(x,from,to=RATE){if(from===to)return x;
+ const c=new OfflineAudioContext(1,Math.round(x.length*to/from),to),b=c.createBuffer(1,x.length,from);b.copyToChannel(x,0);
  const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();return (await c.startRendering()).getChannelData(0)}
 export async function decode(file){const c=new OfflineAudioContext(1,1,RATE),b=await c.decodeAudioData(await file.arrayBuffer());
  const o=new Float32Array(b.length);for(let k=0;k<b.numberOfChannels;k++){const d=b.getChannelData(k);for(let i=0;i<o.length;i++)o[i]+=d[i]/b.numberOfChannels}

@@ -1,4 +1,4 @@
-import {portrait} from './frog-art.js';
+import {side} from './frog-side.js';
 // 15 безхвостих України. ai:0 = AnuraSearch не впізнає за голосом (решту 11 впізнає). Тексти карток — чернетка, потребує перевірки герпетологом.
 export const SPECIES = {
 "Epidalea calamita":{ai:0,f:["Найрідкісніша ропуха України.","Не стрибає, а бігає, а вздовж спини має жовту смужку."],n:"Ропуха очеретяна",v:"Гучне скреготливе «ррр-ррр», чутно здалеку.",w:"Піщані місця на Волині, Рівненщині та Львівщині.",m:[4,5,6],skin:"#8f8a5e",spot:"#6a6a42",stripe:1,sac:"throat",sacC:"#b9b3d6",p:"hor"},
@@ -19,9 +19,9 @@ export const SPECIES = {
 };
 const eye=(x,p)=>`<circle cx="${x}" cy="66" r="20" fill="#e9b949"/>`+({hor:`<rect x="${x-13}" y="60" width="26" height="12" rx="6" fill="#171a33"/>`,ver:`<rect x="${x-5}" y="52" width="10" height="28" rx="5" fill="#171a33"/>`,tri:`<path d="M${x-10} 59q10-6 20 0q-3 13-10 18q-7-5-10-18z" fill="#171a33"/>`})[p];
 for(const k in SPECIES)SPECIES[k].id=k;
-// Талісман на головному екрані; решта жаб - портрети з frog-art.js
-export function frog(s,hero=false,asleep=false){
- if(!hero)return portrait(s.id);
+// Талісман на головному екрані; решта жаб - портрети з frog-side.js
+export function frog(s,hero=false,asleep=false,bg=false){
+ if(!hero)return side(s.id,bg);
  const spots=s.spot?[[62,118,13],[92,88,9],[150,84,11],[184,116,12],[120,104,6],[40,164,11],[200,166,12]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.75}" fill="${s.spot}"/>`).join(''):'';
  const sac=hero||s.sac==='none'?'':s.sac==='throat'?`<circle cx="120" cy="168" r="36" fill="${s.sacC}"/>`:`<circle cx="26" cy="142" r="25" fill="${s.sacC}"/><circle cx="214" cy="142" r="25" fill="${s.sacC}"/>`;
  return `<svg class="frog" viewBox="0 0 240 200" aria-hidden="true"><path d="M18 200C6 128 46 64 120 64s114 64 102 136z" fill="${s.skin}"/><circle cx="66" cy="66" r="31" fill="${s.skin}"/><circle cx="174" cy="66" r="31" fill="${s.skin}"/>${spots}${s.stripe?'<path d="M120 66v34" stroke="#ead95f" stroke-width="7" stroke-linecap="round"/>':''}${asleep?[66,174].map(x=>`<path d="M${x-19} 66q19 16 38 0" fill="none" stroke="#171a33" stroke-width="5" stroke-linecap="round"/>`).join(''):eye(66,s.p)+eye(174,s.p)}<circle cx="110" cy="100" r="3" fill="#171a33"/><circle cx="130" cy="100" r="3" fill="#171a33"/><path d="M36 126q84 32 168 0" fill="none" stroke="#171a33" stroke-width="4" stroke-linecap="round"/>${sac}</svg>`}
