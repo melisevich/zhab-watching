@@ -23,6 +23,7 @@ function render(){
  paint();const hero=tab==='listen'&&st!=='result';
  view.className=hero?'listen':'';document.body.classList.toggle('hero',hero);
  document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ const go=$('nav .go'),on=st==='on';tab==='listen'?go.setAttribute('aria-current','page'):go.removeAttribute('aria-current');go.classList.toggle('rec',on);go.querySelector('em').textContent=on?'Досить':'Слухати';go.disabled=st==='busy'||st==='wait';
  view.innerHTML={frogs,map:mapView,cal:calendar,log:journal,listen:st==='result'?res:listen}[tab]();scrollTo(0,0)}
 function listen(){const on=st==='on',busy=st==='busy';return `<button class="moon" data-act="night" aria-pressed="${night}" aria-label="Нічний вигляд"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="${night?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><div class="top"><h1>${on?'Слухаю…':busy?'Аналізую запис…':'Хто там кумкає?'}</h1><p class="mute">${on?'Тримай телефон мікрофоном до води':msg||seasonLine()}</p>${st==='idle'?`<button class="chip" data-act="region">${region?OBL[region]:'Обрати область'}</button>`:''}</div>
 <div class="pond">${scene(theme())}${frog({...HERO,skin:PAL[theme()].skin},true,seasonOf(month)==='winter'&&!on)}<button class="sacbtn" data-act="${on?'stop':'start'}" ${busy||st==='wait'?'disabled':''}>${on?'Досить':busy||st==='wait'?'Хвилинку':'Слухати'}</button></div>
@@ -101,7 +102,7 @@ async function give(blob,name){const f=new File([blob],name,{type:blob.type});
 const stamp=()=>local(Date.now()).replace(':','-');
 async function keepHeard(sp){const r=result;let wav=null;if(r.clip)wav=await E.wav(await E.resample(r.clip,E.RATE,24000),24000).arrayBuffer();const e=D.blank({sp,heard:true,t:r.at||Date.now(),wav});try{await D.save(e);r.saved=e.id;render();return e}catch(x){console.error(x);fail()}}
 const halt=()=>{if(st==='on'||st==='wait'){gen++;cancelAnimationFrame(raf);mic?.stop();mic=null;lock?.release();lock=null;st='idle'}};
-const acts={start,stop,cancel(){halt();render()},region(){halt();tab='map';render()},night(){night=!night;try{localStorage.setItem('zhaby-night',night?'1':'0')}catch{}render()},photo(){$('#photo').click()},reset(){gen++;st='idle';msg='';render()},demo(){result=DEMO();st='result';render()},file(){PREVIEW?(result=DEMO(),st='result',render()):$('#file').click()},wav:()=>give(E.wav(result.audio,result.rate),`zhaby-${stamp()}.wav`),
+const acts={start,stop,go:()=>st==='on'?stop():start(),cancel(){halt();render()},region(){halt();tab='map';render()},night(){night=!night;try{localStorage.setItem('zhaby-night',night?'1':'0')}catch{}render()},photo(){$('#photo').click()},reset(){gen++;st='idle';msg='';render()},demo(){result=DEMO();st='result';render()},file(){PREVIEW?(result=DEMO(),st='result',render()):$('#file').click()},wav:()=>give(E.wav(result.audio,result.rate),`zhaby-${stamp()}.wav`),
  save:()=>keepHeard(result.top[0].id),async other(){const e=await keepHeard('');if(e)editor(e)},
  add(){const t=jd?+new Date(jm.getFullYear(),jm.getMonth(),jd,12):Date.now();editor({...D.blank({t}),fresh:!jd})},
  async done(){await flush();dlg.close();render()},

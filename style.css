@@ -90,7 +90,6 @@ dialog{padding-top:0}dialog form{background:var(--dusk);margin:0 -20px 8px;paddi
 nav button{flex:1;max-width:104px;min-height:68px;font-size:13px;color:var(--text);display:grid;justify-items:center;align-content:center;gap:3px;position:relative}
 nav button[aria-current]{color:var(--acc);font-weight:600}nav button[aria-current]::before{content:"";position:absolute;top:0;width:36px;height:4px;border-radius:0 0 4px 4px;background:var(--acc)}
 nav .go{align-content:end;padding-bottom:9px;font-weight:600}nav .go span{position:absolute;bottom:31px;width:64px;height:64px;border-radius:50%;background:var(--sac);color:#262c5c;display:grid;place-items:center;box-shadow:inset -4px -6px 0 var(--sac2),0 0 0 5px var(--water)}
-.hero nav .go{visibility:hidden}
 main.listen{padding-bottom:calc(68px + env(safe-area-inset-bottom))}main{padding-bottom:calc(124px + env(safe-area-inset-bottom))}
 .info{position:fixed;z-index:3;right:max(12px,calc(50vw - 260px));top:calc(10px + env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--reed);color:var(--text)}
 main:not(.listen)>h1{padding-right:56px}.hero .info{background:none}
@@ -110,3 +109,15 @@ audio{width:100%}.two{display:flex;justify-content:space-between;gap:12px}
 .hab{opacity:.11}.tile .pic{padding:0;align-items:stretch}.tile svg{height:100%}
 .portrait{padding:0}.portrait svg{height:270px;max-height:none}
 .row .pic{padding:6px 4px 0}
+
+nav em{font-style:normal}nav .go:disabled{cursor:progress}
+nav .go[aria-current]::before{content:none}
+nav .go[aria-current] span{background:#ffb52e;box-shadow:inset -4px -6px 0 #e8952a,0 0 0 4px var(--acc)}
+nav .go .s,nav .go.rec .w{display:none}nav .go.rec .s{display:inline}
+main.listen .deep{padding-bottom:46px}
+@media(max-height:680px){main.listen .pond{height:200px}main.listen .deep{padding-top:54px}}
+/* головний екран завжди вміщується: стискається лише жаба */
+main.listen{height:max(100dvh,580px);min-height:0}
+main.listen .top{flex:none;margin:0 auto}
+main.listen .pond{flex:1 1 0;height:auto;min-height:150px;max-height:400px;margin-top:auto}
+main.listen .pond .frog{max-height:108%}
