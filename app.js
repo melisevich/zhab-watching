@@ -1,7 +1,13 @@
 import {SPECIES,frog} from './species.js';
 import * as E from './engine.js';
+import * as P from './photos.js';
+import {PAL,seasonOf,scene} from './seasons.js';
 const $=q=>document.querySelector(q),view=$('#view'),dlg=$('#dlg'),PREVIEW=!!window.PREVIEW,MAX=60;
-const HERO=SPECIES['Hyla orientalis'],month=new Date().getMonth()+1,MN='СЛБКТЧЛСВЖЛГ';
+const HERO=SPECIES['Hyla orientalis'],MN='СЛБКТЧЛСВЖЛГ';
+const IN=['січні','лютому','березні','квітні','травні','червні','липні','серпні','вересні','жовтні','листопаді','грудні'];
+let month=new Date().getMonth()+1,pick=month,night=false,photoFor='';try{night=localStorage.getItem('zhaby-night')==='1'}catch{}
+const theme=()=>night?'night':seasonOf(month);
+function paint(){const t=theme();document.documentElement.dataset.themeNow=t;document.querySelector('meta[name=theme-color]').content=PAL[t].bg}
 let tab='listen',st='idle',msg='',mic,tally,result,raf,t0,gen=0;
 let log=[];try{log=JSON.parse(localStorage.getItem('zhaby')||'[]')}catch{}
 const keep=()=>{try{localStorage.setItem('zhaby',JSON.stringify(log));return true}catch{return false}};
@@ -11,11 +17,12 @@ const row=(id,sub,attr='data-sp')=>`<button class="row" ${attr}="${id}"><span cl
 const bars=s=>`<div class="season" role="img" aria-label="Співає в місяці: ${s.m.join(', ')}">${[...MN].map((l,i)=>`<span class="${s.m.includes(i+1)?'on':''} ${i+1===month?'now':''}"><i></i>${l}</span>`).join('')}</div>`;
 
 function render(){
+ paint();
  view.className=tab==='listen'&&st!=='result'?'listen':'';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- view.innerHTML=tab==='frogs'?frogs():tab==='log'?journal():st==='result'?res():listen();scrollTo(0,0)}
-function listen(){const on=st==='on',busy=st==='busy';return `<div class="top"><h1>${on?'Слухаю…':busy?'Аналізую запис…':'Хто там кумкає?'}</h1><p class="mute">${on?'Тримай телефон мікрофоном до води':msg||(PREVIEW?'Це прев’ю без мікрофона: результат буде прикладом':seasonLine())}</p></div>
-<div class="pond">${frog(HERO,true)}<button class="sacbtn" data-act="${on?'stop':'start'}" ${busy||st==='wait'?'disabled':''}>${on?'Досить':busy||st==='wait'?'Хвилинку':'Слухати'}</button></div>
+ view.innerHTML=tab==='frogs'?frogs():tab==='cal'?calendar():tab==='log'?journal():st==='result'?res():listen();scrollTo(0,0)}
+function listen(){const on=st==='on',busy=st==='busy';return `<button class="moon" data-act="night" aria-pressed="${night}" aria-label="Нічний вигляд"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="${night?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><div class="top"><h1>${on?'Слухаю…':busy?'Аналізую запис…':'Хто там кумкає?'}</h1><p class="mute">${on?'Тримай телефон мікрофоном до води':msg||(PREVIEW?'Це прев’ю без мікрофона: результат буде прикладом':seasonLine())}</p></div>
+<div class="pond">${scene(theme())}${frog({...HERO,skin:PAL[theme()].skin},true,seasonOf(month)==='winter'&&!on)}<button class="sacbtn" data-act="${on?'stop':'start'}" ${busy||st==='wait'?'disabled':''}>${on?'Досить':busy||st==='wait'?'Хвилинку':'Слухати'}</button></div>
 <div class="deep"><canvas></canvas>${on?`<div class="heard" aria-live="polite"></div><p class="clock mute">0 с</p>`:busy?`<p class="mute" role="status">Це може тривати кілька хвилин</p>`:`<button class="link" data-act="file">Відкрити готовий запис</button><button class="link" data-act="safe">Перед виходом до води</button>`}</div>`}
 function res(){const r=result;
  const rec=r.audio?`<button class="btn soft" data-act="wav">Зберегти запис</button>`:'';
@@ -25,19 +32,29 @@ function res(){const r=result;
  if(!r.top.length)return `<h1>Знайомих голосів не чути</h1><p>Це не означає, що жаб тут немає. Тихі й підводні види модель часто пропускає.</p><ul><li>Підійди ближче, але не лізь у воду</li><li>Спробуй у сутінках, коли тихо й тепло</li><li>Не закривай мікрофон рукою</li></ul>${again}${rec}`;
  const [a,...o]=r.top,s=SPECIES[a.id];
  return `${r.demo?'<p class="note">Це приклад, а не справжнє розпізнавання</p>':''}<p class="mute" style="margin-bottom:-12px">${a.sure?'Чути кілька разів. Схоже, це':'Можливо, це'}</p><h1>${s.n}</h1><div class="portrait">${frog(s)}</div><p>Порівняй із тим, що чуєш: ${s.v[0].toLowerCase()+s.v.slice(1)}</p>${r.saved?'<button class="btn" disabled>У журналі</button>':`<button class="btn" data-act="save">Додати в журнал</button>`}${rec}<button class="btn soft" data-sp="${a.id}">Більше про цю жабу</button>${o.length?`<h2>Ще могли співати</h2><div>${o.map(x=>row(x.id,x.sure?'Чути кілька разів':'Можливо')).join('')}</div>`:''}<button class="link" data-act="reset">Слухати ще</button>`}
-function frogs(){const ids=Object.keys(SPECIES).sort((a,b)=>SPECIES[a].m[0]-SPECIES[b].m[0]);return `<h1>Кого ми впізнаємо</h1><p class="mute">Від найперших навесні до найпізніших</p><div>${ids.map(id=>row(id,log.some(l=>l.id===id)?'Уже в журналі':SPECIES[id].m.includes(month)?'Співає зараз':SPECIES[id].v)).join('')}</div><button class="link" data-act="about">Про застосунок</button>`}
-function journal(){if(!log.length)return `<h1>Журнал порожній</h1><p>Тут зберігатимуться жаби, яких ти почуєш. Журнал лишається тільки на цьому телефоні.</p><button class="btn" data-tab="listen">Слухати</button>`;
- const n=new Set(log.map(l=>l.id)).size;return `<h1>Почуто видів: ${n} з ${Object.keys(SPECIES).length}</h1><div>${log.map((l,i)=>row(l.id,when(l.t)).replace('data-sp=',`data-i="${i}" data-sp=`)).join('')}</div>`}
+const mine=id=>P.photos.filter(p=>p.sp===id),heard=id=>log.some(l=>l.id===id);
+const pic=id=>{const p=mine(id)[0];return p?`<span class="pic ph"><img src="${p.url}" alt=""></span>`:`<span class="pic">${frog(SPECIES[id])}</span>`};
+const shots=a=>a.length?`<div class="strip">${a.map(p=>`<button class="shot" data-ph="${p.id}" aria-label="Відкрити фото, ${when(p.t)}"><img src="${p.url}" alt=""></button>`).join('')}</div>`:'';
+const ORDER=Object.keys(SPECIES).sort((a,b)=>SPECIES[a].m[0]-SPECIES[b].m[0]||SPECIES[a].m.at(-1)-SPECIES[b].m.at(-1));
+function frogs(){const all=ORDER.flatMap(id=>SPECIES[id].f.map(f=>[id,f])),[fi,ft]=all[Math.floor(Date.now()/864e5)*5%all.length],un=mine('');
+ const seen=ORDER.filter(id=>mine(id).length).length,hd=ORDER.filter(heard).length;
+ return `<h1>Мої жаби</h1><p class="mute">Почуто ${hd} з 11, сфотографовано ${seen} з 11</p><button class="fact" data-sp="${fi}"><h3>Факт дня: ${SPECIES[fi].n.toLowerCase()}</h3><span>${ft}</span></button><button class="btn" data-act="photo">Додати фото</button>${un.length?`<h2>Хто це?</h2>${shots(un)}`:''}<div class="grid">${ORDER.map(id=>{const t=[heard(id)&&'почуто',mine(id).length&&'є фото'].filter(Boolean).join(', ');return `<button class="tile" data-sp="${id}">${pic(id)}<span><h3>${SPECIES[id].n}</h3><small>${t?t[0].toUpperCase()+t.slice(1):'Ще не траплялась'}</small></span></button>`}).join('')}</div><button class="link" data-act="about">Про застосунок</button>`}
+function calendar(){const now=ORDER.filter(id=>SPECIES[id].m.includes(pick)),got=(id,m)=>log.some(l=>l.id===id&&new Date(l.t).getMonth()+1===m);
+ return `<h1>Календар співів</h1><div class="cal"><span></span>${[...MN].map((l,i)=>`<button class="mon" data-month="${i+1}" aria-pressed="${i+1===pick}" aria-label="Хто співає в ${IN[i]}">${l}</button>`).join('')}${ORDER.map(id=>{const m=SPECIES[id].m;return `<button class="nm" data-sp="${id}">${SPECIES[id].n.replace(' (квакша)','')}</button>${[...MN].map((_,i)=>`<i class="${m.includes(i+1)?'on':'off'} ${m[0]===i+1?'a':''} ${m.at(-1)===i+1?'z':''} ${got(id,i+1)?'got':''}"></i>`).join('')}`}).join('')}</div>${log.length?'<p class="mute">Крапка означає, що цього місяця вид є у твоєму журналі</p>':''}<h2>${now.length?`У ${IN[pick-1]} співають`:`У ${IN[pick-1]} тихо`}</h2>${now.length?`<div>${now.map(id=>row(id,SPECIES[id].v)).join('')}</div>`:`<p>${pick>7?'Жаби вже відспівали й готуються до зимівлі.':'Жаби зимують.'} Перші голоси чекаємо в березні.</p>`}`}
+function journal(){const items=[...log.map((l,i)=>({...l,i})),...P.photos].sort((a,b)=>b.t-a.t);
+ if(!items.length)return `<h1>Журнал порожній</h1><p>Тут з’являться жаби, яких ти почуєш або сфотографуєш. Усе лишається тільки на цьому телефоні.</p><button class="btn" data-tab="listen">Слухати</button><button class="btn soft" data-act="photo">Додати фото</button>`;
+ return `<h1>Журнал</h1><div>${items.map(x=>x.url?`<button class="row" data-ph="${x.id}"><span class="pic ph"><img src="${x.url}" alt=""></span><span><h3>${x.sp?SPECIES[x.sp].n:'Хто це?'}</h3><small>Фото, ${when(x.t)}</small></span></button>`:SPECIES[x.id]?row(x.id,'Почуто, '+when(x.t)).replace('data-sp=',`data-i="${x.i}" data-sp=`):'').join('')}</div>`}
+function photoView(id){const p=P.photos.find(x=>x.id===id);if(!p)return;open(`<img class="big" src="${p.url}" alt="Твоє фото жаби"><p class="mute">${when(p.t)}</p><label>Хто це?<select data-who="${id}"><option value="">Ще не знаю</option>${ORDER.map(k=>`<option value="${k}" ${k===p.sp?'selected':''}>${SPECIES[k].n}</option>`).join('')}</select></label><button class="link" data-rm="${id}">Видалити фото</button>`)}
 const open=h=>{dlg.innerHTML=`<form method="dialog"><button class="link">Закрити</button></form><div class="stack">${h}</div>`;if(!dlg.open)dlg.showModal();dlg.scrollTop=0};
-function card(id,i){const s=SPECIES[id];open(`<div class="portrait">${frog(s)}</div><h2>${s.n}</h2><p class="mute"><i lang="la">${id}</i></p><h3>Голос</h3><p>${s.v}</p><h3>Де шукати</h3><p>${s.w}</p><h3>Коли співає</h3>${bars(s)}${i!=null?`<button class="link" data-del="${i}">Видалити із журналу</button>`:''}`)}
+function card(id,i){const s=SPECIES[id];open(`<div class="portrait">${frog(s)}</div><h2>${s.n}</h2><p class="mute"><i lang="la">${id}</i></p>${shots(mine(id))}<button class="btn" data-act="photo" data-for="${id}">Додати фото</button><p class="mute">Фотографуй здалеку, без спалаху, не бери жабу до рук.</p><h3>Цікаве</h3><ul>${s.f.map(x=>`<li>${x}</li>`).join('')}</ul><h3>Голос</h3><p>${s.v}</p><h3>Де шукати</h3><p>${s.w}</p><h3>Коли співає</h3>${bars(s)}${i!=null?`<button class="link" data-del="${i}">Видалити із журналу</button>`:''}`)}
 
 function draw(){const c=$('.deep canvas');if(!c||st!=='on')return;const g=c.getContext('2d',{willReadFrequently:true});
  if(c.width!==160){c.width=160;c.height=64;}
  const f=new Uint8Array(512);let lvl;
  if(mic){mic.an.getByteFrequencyData(f);const td=new Float32Array(1024);mic.an.getFloatTimeDomainData(td);lvl=Math.min(1,Math.sqrt(td.reduce((a,v)=>a+v*v,0)/1024)*6)}
  else{const t=performance.now()/1000,p=Math.max(0,Math.sin(t*9))*(Math.sin(t*1.3)>-.2);lvl=p;for(let i=20;i<70;i++)f[i]=p*255*Math.exp(-((i-42)**2)/90)}
- g.drawImage(c,-1,0);g.fillStyle='#181d43';g.fillRect(159,0,1,64);
- for(let y=0;y<64;y++){const i=2+Math.floor(y*1.8),v=Math.max(0,f[i]-70)/185;if(v>0){g.fillStyle=`rgba(140,191,79,${v})`;g.fillRect(159,63-y,1,1)}}
+ g.globalAlpha=1;g.drawImage(c,-1,0);const cs=getComputedStyle(document.documentElement);g.globalAlpha=1;g.fillStyle=cs.getPropertyValue('--water');g.fillRect(159,0,1,64);g.fillStyle=cs.getPropertyValue('--leaf');
+ for(let y=0;y<64;y++){const i=2+Math.floor(y*1.8),v=Math.max(0,f[i]-70)/185;if(v>0){g.globalAlpha=v;g.fillRect(159,63-y,1,1)}}
  $('.sacbtn').style.setProperty('--lvl',lvl.toFixed(2));
  const s=Math.floor((performance.now()-t0)/1000);$('.clock').textContent=s+' с';
  if(s>=MAX)return stop();raf=requestAnimationFrame(draw)}
@@ -64,13 +81,22 @@ $('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 async function saveWav(){const f=new File([E.wav(result.audio,result.rate)],`zhaby-${new Date().toISOString().slice(0,16).replace(':','-')}.wav`,{type:'audio/wav'});
  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
-const acts={start,stop,reset(){gen++;st='idle';msg='';render()},demo(){result=DEMO();st='result';render()},file(){PREVIEW?(result=DEMO(),st='result',render()):$('#file').click()},wav:saveWav,
- save(){if(result.demo){result.saved=true;return render()}log.unshift({id:result.top[0].id,t:Date.now()});if(keep())result.saved=true;else log.shift();render()},
- safe(){open(`<h2>Перед виходом до води</h2><ul><li>Не ходи в ліси, на береги й луки, де можуть бути міни. Перевір мапу ДСНС і місцеві заборони.</li><li>Зважай на комендантську годину: жаби найактивніші саме ввечері.</li><li>Йди з кимось і не підходь близько до слизького берега.</li><li>Не лови жаб і не світи на них довго.</li></ul><p class="mute">Запис аналізується на телефоні й нікуди не надсилається. Місце не зберігається.</p>`)},
+const acts={start,stop,night(){night=!night;try{localStorage.setItem('zhaby-night',night?'1':'0')}catch{}render()},photo(){$('#photo').click()},reset(){gen++;st='idle';msg='';render()},demo(){result=DEMO();st='result';render()},file(){PREVIEW?(result=DEMO(),st='result',render()):$('#file').click()},wav:saveWav,
+ save(){if(result.demo&&!PREVIEW){result.saved=true;return render()}log.unshift({id:result.top[0].id,t:PREVIEW?+new Date(new Date().getFullYear(),month-1,15,20,30):Date.now()});if(keep())result.saved=true;else log.shift();render()},
+ safe(){open(`<h2>Перед виходом до води</h2><ul><li>Не ходи в ліси, на береги й луки, де можуть бути міни. Перевір мапу ДСНС і місцеві заборони.</li><li>Зважай на комендантську годину: жаби найактивніші саме ввечері.</li><li>Йди з кимось і не підходь близько до слизького берега.</li><li>Не лови жаб і не світи на них довго.</li></ul><p class="mute">Запис аналізується на телефоні й нікуди не надсилається. Місце не зберігається, а GPS-мітки з фото видаляються.</p>`)},
  about(){open(`<h2>Жаб-watching</h2><p>Безкоштовний застосунок, щоб упізнавати жаб України за голосом.</p><p>Модель: AnuraSearch (Strus et al., 2026, DOI 10.5281/zenodo.17736510), CC BY 4.0. Основа: BirdNET 2.4, Cornell Lab of Ornithology та Chemnitz University of Technology, CC BY-NC-SA 4.0.</p><p>Модель знає 11 видів і може помилятися. Не використовуй її як доказ, що виду десь немає.</p>`)}};
 addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.del!=null){log.splice(+d.del,1);keep();dlg.close();return render()}
  if(d.tab){if(st==='on'){gen++;cancelAnimationFrame(raf);mic?.stop();mic=null;lock?.release();st='idle'}if(d.tab==='listen'&&tab==='listen'&&st==='result')st='idle';tab=d.tab;return render()}
+ if(d.month){pick=+d.month;const y=scrollY;render();scrollTo(0,y);return view.querySelector(`[data-month="${pick}"]`).focus()}
+ if(d.ph)return photoView(d.ph);if(d.rm)return P.remove(d.rm).then(()=>{dlg.close();render()}).catch(fail);
+ if(d.act==='photo')photoFor=d.for||'';
  if(d.sp)return card(d.sp,d.i);if(d.act)acts[d.act]()});
-render();
+const fail=()=>open('<h2>Фото не збереглося</h2><p>Можливо, на телефоні мало місця або цей формат не підтримується. Спробуй інше фото.</p>');
+$('#photo').onchange=async e=>{const f=e.target.files[0],sp=photoFor;e.target.value='';if(!f)return;try{const p=await P.add(f,sp);render();sp?card(sp):photoView(p.id)}catch(err){console.error(err);fail()}};
+dlg.addEventListener('change',async e=>{const id=e.target.dataset.who;if(!id)return;try{await P.assign(id,e.target.value);render()}catch{fail()}});
+render();P.load().then(()=>{if(P.photos.length&&st==='idle')render()});
+if(PREVIEW){document.body.classList.add('preview');const S=[['Зима',12],['Весна',4],['Літо',6],['Осінь',10]];const el=document.createElement('div');el.className='seasons';document.body.prepend(el);
+ const bar=()=>el.innerHTML=S.map(([n,m])=>`<button aria-pressed="${m===month}">${n}</button>`).join('');
+ el.onclick=e=>{const s=S.find(x=>x[0]===e.target.textContent);if(!s)return;if(st==='on'){gen++;cancelAnimationFrame(raf);st='idle'}month=pick=s[1];night=false;bar();render()};bar()}
 if(!PREVIEW&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
