@@ -7,7 +7,7 @@ import {PAL,seasonOf,scene} from './seasons.js';
 const $=q=>document.querySelector(q),view=$('#view'),dlg=$('#dlg'),PREVIEW=!!window.PREVIEW,MAX=60;
 const HERO=SPECIES['Hyla orientalis'],MN='СЛБКТЧЛСВЖЛГ';
 const IN=['січні','лютому','березні','квітні','травні','червні','липні','серпні','вересні','жовтні','листопаді','грудні'];
-let month=new Date().getMonth()+1,pick=month,night=false,photoFor='',region='',jm=new Date(),jd=0,cur=null;jm.setDate(1);try{region=localStorage.getItem('zhaby-oblast')||'';if(!OBL[region])region='';night=localStorage.getItem('zhaby-night')==='1'}catch{}
+let month=new Date().getMonth()+1,pick=month,night=false,photoFor='',region='',jm=new Date(),jd=0,cur=null,used=false;jm.setDate(1);try{region=localStorage.getItem('zhaby-oblast')||'';if(!OBL[region])region='';night=localStorage.getItem('zhaby-night')==='1';used=localStorage.getItem('zhaby-used')==='1'}catch{}
 const theme=()=>night?'night':seasonOf(month);
 function paint(){const t=theme();document.documentElement.dataset.themeNow=t;document.querySelector('meta[name=theme-color]').content=PAL[t].bg}
 let tab='listen',st='idle',msg='',mic,tally,result,raf,t0,gen=0;
@@ -23,11 +23,11 @@ function render(){
  paint();const hero=tab==='listen'&&st!=='result';
  view.className=hero?'listen':'';document.body.classList.toggle('hero',hero);
  document.querySelectorAll('nav [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
- const go=$('nav .go'),on=st==='on';tab==='listen'?go.setAttribute('aria-current','page'):go.removeAttribute('aria-current');go.classList.toggle('rec',on);go.querySelector('em').textContent=on?'Досить':'Слухати';go.disabled=st==='busy'||st==='wait';
+ const go=$('nav .go'),on=st==='on';tab==='listen'?go.setAttribute('aria-current','page'):go.removeAttribute('aria-current');go.classList.toggle('rec',on);go.classList.toggle('pulse',hero&&st==='idle'&&!used);go.querySelector('em').textContent=on?'Досить':'Слухати';go.disabled=st==='busy'||st==='wait';
  view.innerHTML={frogs,map:mapView,cal:calendar,log:journal,listen:st==='result'?res:listen}[tab]();scrollTo(0,0)}
 function listen(){const on=st==='on',busy=st==='busy';return `<button class="moon" data-act="night" aria-pressed="${night}" aria-label="Нічний вигляд"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="${night?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><div class="top"><h1>${on?'Слухаю…':busy?'Аналізую запис…':'Хто там кумкає?'}</h1><p class="mute">${on?'Тримай телефон мікрофоном до води':msg||seasonLine()}</p>${st==='idle'?`<button class="chip" data-act="region">${region?OBL[region]:'Обрати область'}</button>`:''}</div>
-<div class="pond">${scene(theme())}${frog({...HERO,skin:PAL[theme()].skin},true,seasonOf(month)==='winter'&&!on)}<button class="sacbtn" data-act="${on?'stop':'start'}" ${busy||st==='wait'?'disabled':''}>${on?'Досить':busy||st==='wait'?'Хвилинку':'Слухати'}</button></div>
-<div class="deep"><canvas></canvas>${on?`<div class="heard" aria-live="polite"></div><p class="clock mute">0 с</p><button class="link" data-act="cancel">Скасувати</button>`:busy?`<p class="mute" role="status">Це може тривати кілька хвилин</p>`:`<button class="link" data-act="file">Відкрити готовий запис</button><button class="link" data-act="safe">Перед виходом до води</button>`}</div>`}
+<div class="pond">${scene(theme())}${frog({...HERO,skin:PAL[theme()].skin},true,seasonOf(month)==='winter'&&!on)}${on?'<div class="sacb" aria-hidden="true"></div>':st==='idle'?'<button class="tap" data-act="start" aria-label="Слухати"></button>':''}</div>
+<div class="deep"><canvas></canvas>${on?`<div class="heard" aria-live="polite"></div><p class="clock mute">0 с</p><button class="link" data-act="cancel">Скасувати</button>`:busy?`<p class="mute" role="status">Це може тривати кілька хвилин</p>`:`<button class="link" data-act="file">Відкрити готовий запис</button><button class="link" data-act="safe">Перед виходом до води</button>${used?'':'<p class="hint">Чуєш жабу? Натисни</p>'}`}</div>`}
 function res(){const r=result;
  const rec=r.audio?`<button class="btn soft" data-act="wav">Зберегти запис</button>`:'';
  const again=`<button class="btn" data-act="reset">Слухати ще</button>`,unk=r.clip&&!r.saved?`<button class="btn soft" data-act="other">Додати в журнал як невідому</button>`:'';
@@ -71,18 +71,18 @@ function draw(){const c=$('.deep canvas');if(!c||st!=='on')return;const g=c.getC
  else{const t=performance.now()/1000,p=Math.max(0,Math.sin(t*9))*(Math.sin(t*1.3)>-.2);lvl=p;for(let i=20;i<70;i++)f[i]=p*255*Math.exp(-((i-42)**2)/90)}
  g.globalAlpha=1;g.drawImage(c,-1,0);const cs=getComputedStyle(document.documentElement);g.globalAlpha=1;g.fillStyle=cs.getPropertyValue('--water');g.fillRect(159,0,1,64);g.fillStyle=cs.getPropertyValue('--leaf');
  for(let y=0;y<64;y++){const i=2+Math.floor(y*1.8),v=Math.max(0,f[i]-70)/185;if(v>0){g.globalAlpha=v;g.fillRect(159,63-y,1,1)}}
- $('.sacbtn').style.setProperty('--lvl',lvl.toFixed(2));
+ $('.sacb').style.setProperty('--lvl',lvl.toFixed(2));
  const s=Math.floor((performance.now()-t0)/1000);$('.clock').textContent=s+' с';
  if(s>=MAX)return stop();raf=requestAnimationFrame(draw)}
 function showHeard(){const h=$('.heard');if(!h)return;for(const d of tally.top(region))if(d.fit!==0&&!h.querySelector(`[data-h="${d.id}"]`))h.insertAdjacentHTML('beforeend',`<span data-h="${d.id}">${SPECIES[d.id].n}</span>`)}
 const DEMO=()=>({top:validate([{id:'Hyla orientalis',sure:true},{id:'Bombina variegata',sure:false},{id:'Bombina bombina',sure:false}],region),demo:true});
 let lock;
-function rise(){const n=$('nav .go').getBoundingClientRect();return()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const b=$('.sacbtn'),f=$('.pond .frog');if(!b||!n.width)return;const r=b.getBoundingClientRect(),o={duration:420,easing:'cubic-bezier(.2,1.2,.4,1)'};
- b.animate([{transform:`translate(${n.x+n.width/2-r.x-r.width/2}px,${n.bottom-76-r.y}px) scale(${64/r.width})`},{transform:'none'}],o);f.animate([{transform:'translateY(70%)'},{transform:'none'}],o)}}
+function rise(){return()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const f=$('.pond .frog');if(!f)return;const o={duration:420,easing:'cubic-bezier(.2,1.2,.4,1)'};
+ f.animate([{transform:'translateY(70%)'},{transform:'none'}],o)}}
 async function start(){const g=++gen;msg='';st='wait';const go=tab==='listen'&&document.body.classList.contains('hero')?null:rise();tab='listen';render();go?.();tally=new E.Tally();mic=null;
  if(!PREVIEW){const m=new E.Mic();try{await m.start()}catch(e){if(g!==gen)return;st='idle';msg=e.name==='NotAllowedError'?'Дозволь доступ до мікрофона в налаштуваннях браузера':e.name==='NotFoundError'?'Мікрофон не знайдено':'Мікрофон недоступний. Відкрий сторінку в Safari або Chrome';return render()}
   if(g!==gen)return m.stop();mic=m}
- if(tab!=='listen'){st='idle';mic?.stop();mic=null;return}st='on';t0=performance.now();if(go)await new Promise(r=>setTimeout(r,430));if(g!==gen||tab!=='listen')return;render();draw();navigator.wakeLock?.request('screen').then(l=>{g===gen&&st==='on'?lock=l:l.release()}).catch(()=>{});
+ if(tab!=='listen'){st='idle';mic?.stop();mic=null;return}st='on';used=true;try{localStorage.setItem('zhaby-used','1')}catch{}t0=performance.now();if(go)await new Promise(r=>setTimeout(r,430));if(g!==gen||tab!=='listen')return;render();draw();navigator.wakeLock?.request('screen').then(l=>{g===gen&&st==='on'?lock=l:l.release()}).catch(()=>{});
  if(mic&&await E.hasModel()){try{await E.loadModel();while(st==='on'&&g===gen){const w=await mic.window();if(w){const d=await E.classify(w);if(g!==gen||st!=='on')break;tally.add(d);showHeard()}await new Promise(r=>setTimeout(r,1500))}}catch(e){console.error(e)}}}
 async function stop(){if(st!=='on')return;cancelAnimationFrame(raf);lock?.release();lock=null;const m=mic;mic=null;
  if(!m){result=DEMO();st='result';return render()}
