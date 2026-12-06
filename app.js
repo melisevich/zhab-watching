@@ -12,7 +12,8 @@ let tab='listen',st='idle',msg='',mic,tally,result,raf,t0,gen=0;
 let log=[];try{log=JSON.parse(localStorage.getItem('zhaby')||'[]')}catch{}
 const keep=()=>{try{localStorage.setItem('zhaby',JSON.stringify(log));return true}catch{return false}};
 const when=t=>new Date(t).toLocaleString('uk',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
-const seasonLine=()=>{const n=Object.values(SPECIES).filter(s=>s.m.includes(month)).length;return n?`Цього місяця співають ${n} з ${Object.keys(SPECIES).length} видів`:month>7?'Жаби вже відспівали. Чекаємо на березень':'Жаби ще сплять. Чекаємо на березень'};
+const SN={winter:'зима',spring:'весна',summer:'літо',autumn:'осінь'};
+const seasonLine=()=>{const n=Object.values(SPECIES).filter(x=>x.m.includes(month)).length;return `Зараз ${SN[seasonOf(month)]}, ${!n?'ніхто не кумкає':n<5?`кумкають ${n} види`:`кумкають ${n} видів`}`};
 const row=(id,sub,attr='data-sp')=>`<button class="row" ${attr}="${id}"><span class="pic">${frog(SPECIES[id])}</span><span><h3>${SPECIES[id].n}</h3><small>${sub}</small></span></button>`;
 const bars=s=>`<div class="season" role="img" aria-label="Співає в місяці: ${s.m.join(', ')}">${[...MN].map((l,i)=>`<span class="${s.m.includes(i+1)?'on':''} ${i+1===month?'now':''}"><i></i>${l}</span>`).join('')}</div>`;
 
@@ -21,7 +22,7 @@ function render(){
  view.className=tab==='listen'&&st!=='result'?'listen':'';
  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  view.innerHTML=tab==='frogs'?frogs():tab==='cal'?calendar():tab==='log'?journal():st==='result'?res():listen();scrollTo(0,0)}
-function listen(){const on=st==='on',busy=st==='busy';return `<button class="moon" data-act="night" aria-pressed="${night}" aria-label="Нічний вигляд"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="${night?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><div class="top"><h1>${on?'Слухаю…':busy?'Аналізую запис…':'Хто там кумкає?'}</h1><p class="mute">${on?'Тримай телефон мікрофоном до води':msg||(PREVIEW?'Прев’ю: результат буде прикладом':seasonLine())}</p></div>
+function listen(){const on=st==='on',busy=st==='busy';return `<button class="moon" data-act="night" aria-pressed="${night}" aria-label="Нічний вигляд"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="${night?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><div class="top"><h1>${on?'Слухаю…':busy?'Аналізую запис…':'Хто там кумкає?'}</h1><p class="mute">${on?'Тримай телефон мікрофоном до води':msg||seasonLine()}</p></div>
 <div class="pond">${scene(theme())}${frog({...HERO,skin:PAL[theme()].skin},true,seasonOf(month)==='winter'&&!on)}<button class="sacbtn" data-act="${on?'stop':'start'}" ${busy||st==='wait'?'disabled':''}>${on?'Досить':busy||st==='wait'?'Хвилинку':'Слухати'}</button></div>
 <div class="deep"><canvas></canvas>${on?`<div class="heard" aria-live="polite"></div><p class="clock mute">0 с</p>`:busy?`<p class="mute" role="status">Це може тривати кілька хвилин</p>`:`<button class="link" data-act="file">Відкрити готовий запис</button><button class="link" data-act="safe">Перед виходом до води</button>`}</div>`}
 function res(){const r=result;
@@ -82,7 +83,7 @@ async function saveWav(){const f=new File([E.wav(result.audio,result.rate)],`zha
  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
 const acts={start,stop,night(){night=!night;try{localStorage.setItem('zhaby-night',night?'1':'0')}catch{}render()},photo(){$('#photo').click()},reset(){gen++;st='idle';msg='';render()},demo(){result=DEMO();st='result';render()},file(){PREVIEW?(result=DEMO(),st='result',render()):$('#file').click()},wav:saveWav,
- save(){if(result.demo&&!PREVIEW){result.saved=true;return render()}log.unshift({id:result.top[0].id,t:PREVIEW?+new Date(new Date().getFullYear(),month-1,15,20,30):Date.now()});if(keep())result.saved=true;else log.shift();render()},
+ save(){if(result.demo&&!PREVIEW){result.saved=true;return render()}log.unshift({id:result.top[0].id,t:Date.now()});if(keep())result.saved=true;else log.shift();render()},
  safe(){open(`<h2>Перед виходом до води</h2><ul><li>Не ходи в ліси, на береги й луки, де можуть бути міни. Перевір мапу ДСНС і місцеві заборони.</li><li>Зважай на комендантську годину: жаби найактивніші саме ввечері.</li><li>Йди з кимось і не підходь близько до слизького берега.</li><li>Не лови жаб і не світи на них довго.</li></ul><p class="mute">Запис аналізується на телефоні й нікуди не надсилається. Місце не зберігається, а GPS-мітки з фото видаляються.</p>`)},
  about(){open(`<h2>Жаб-watching</h2><p>Безкоштовний застосунок, щоб упізнавати жаб України за голосом.</p><p>Модель: AnuraSearch (Strus et al., 2026, DOI 10.5281/zenodo.17736510), CC BY 4.0. Основа: BirdNET 2.4, Cornell Lab of Ornithology та Chemnitz University of Technology, CC BY-NC-SA 4.0.</p><p>Модель знає 11 видів і може помилятися. Не використовуй її як доказ, що виду десь немає.</p>`)}};
 addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -96,7 +97,4 @@ const fail=()=>open('<h2>Фото не збереглося</h2><p>Можлив�
 $('#photo').onchange=async e=>{const f=e.target.files[0],sp=photoFor;e.target.value='';if(!f)return;try{const p=await P.add(f,sp);render();sp?card(sp):photoView(p.id)}catch(err){console.error(err);fail()}};
 dlg.addEventListener('change',async e=>{const id=e.target.dataset.who;if(!id)return;try{await P.assign(id,e.target.value);render()}catch{fail()}});
 render();P.load().then(()=>{if(P.photos.length&&st==='idle')render()});
-if(PREVIEW){document.body.classList.add('preview');const S=[['Зима',12],['Весна',4],['Літо',6],['Осінь',10]];const el=document.createElement('div');el.className='seasons';document.body.prepend(el);
- const bar=()=>el.innerHTML=S.map(([n,m])=>`<button aria-pressed="${m===month}">${n}</button>`).join('');
- el.onclick=e=>{const s=S.find(x=>x[0]===e.target.textContent);if(!s)return;if(st==='on'){gen++;cancelAnimationFrame(raf);st='idle'}month=pick=s[1];night=false;bar();render()};bar()}
 if(!PREVIEW&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

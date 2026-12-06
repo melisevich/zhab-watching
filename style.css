@@ -77,8 +77,3 @@ label{display:grid;gap:6px}
 .cal .nm{min-height:44px;text-align:left;line-height:1.15;padding-right:6px}
 .cal i{height:24px;display:grid;place-items:center}.cal i.on{background:var(--leaf)}.cal i.a{border-radius:12px 0 0 12px}.cal i.z{border-radius:0 12px 12px 0}.cal i.off{background:linear-gradient(var(--reed),var(--reed)) center/100% 2px no-repeat}
 .cal i.got::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--sac);outline:2px solid #432006}
-.seasons{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;padding:6px;background:#171a33;position:sticky;top:0;z-index:4}
-.seasons button{color:#fff;font-size:14px;padding:0 12px;min-height:44px;border-radius:22px}.seasons button[aria-pressed=true]{background:#fff;color:#171a33}
-.preview main{min-height:calc(100dvh - 56px);padding-top:20px}
-.preview .pond{height:clamp(200px,37dvh,340px)}.preview .deep{padding-top:56px}
-@media(max-height:700px){.preview .pond{height:210px}}
