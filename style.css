@@ -135,3 +135,5 @@ nav .pulse span::after{content:"";position:absolute;inset:0;border-radius:50%;bo
 dialog:focus,dialog:focus-visible{outline:0}dialog form{top:-2px;padding-top:10px}
 dialog .stack{padding-bottom:calc(64px + env(safe-area-inset-bottom))}dialog{padding-bottom:0}
 dialog .stack>h3{margin-top:18px}
+
+.pick{display:grid;grid-template-columns:repeat(4,1fr);background:var(--reed);border-radius:24px}.pick button{min-height:48px;border-radius:24px;font-size:15px}.pick [aria-pressed=true]{background:var(--btn);color:var(--btnink);font-weight:600}
