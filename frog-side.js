@@ -1,13 +1,13 @@
-// Чорнильні портрети збоку для каталогу. Кольори й ознаки беруться з A (frog-art.js).
+// Портрети в напівпрофіль для каталогу: один контур на силует, лапки без лінії в місці з'єднання. Кольори й ознаки беруться з A (frog-art.js).
 import {A} from './frog-art.js';
 // x,y - кінчик морди; h - тупість морди; d - висота тімені; e - радіус ока; b - випуклість спини; hab - фон
 const S={
-'Bombina bombina':{x:56,y:101,h:13,d:0,e:13,b:-8,hab:'pond'},'Bombina variegata':{x:57,y:101,h:14,d:0,e:13,b:-8,hab:'mount'},
-'Bufo bufo':{x:57,y:97,h:21,d:3,e:17,b:12,hab:'forest'},'Bufotes viridis':{x:57,y:98,h:18,d:2,e:16,b:6,hab:'city'},'Epidalea calamita':{x:57,y:99,h:18,d:0,e:15,b:6,hab:'sand'},
-'Hyla arborea':{x:57,y:100,h:14,d:2,e:17,b:-6,hab:'bush'},'Hyla orientalis':{x:57,y:100,h:14,d:2,e:17,b:-6,hab:'bush'},
-'Pelobates fuscus':{x:58,y:100,h:15,d:9,e:20,b:8,dome:15,hab:'sand'},'Pelobates vespertinus':{x:58,y:100,h:15,d:7,e:20,b:8,dome:4,hab:'steppe'},
-'Pelophylax ridibundus':{x:38,y:102,h:6,d:-1,e:16,b:0,hab:'river'},'Pelophylax lessonae':{x:46,y:102,h:5,d:-1,e:15,b:-4,hab:'pond'},'Pelophylax esculentus':{x:42,y:102,h:6,d:-1,e:15,b:-2,hab:'pond'},
-'Rana arvalis':{x:41,y:104,h:2,d:0,e:15,b:-2,hab:'bog'},'Rana temporaria':{x:54,y:99,h:15,d:0,e:15,b:4,hab:'forest'},'Rana dalmatina':{x:32,y:105,h:3,d:0,e:18,b:-6,hab:'leaves'}};
+'Bombina bombina':{x:56,y:112,h:15,d:-3,e:13,b:-6,hab:'pond'},'Bombina variegata':{x:56,y:112,h:16,d:-3,e:13,b:-6,hab:'mount'},
+'Bufo bufo':{x:48,y:110,h:26,d:2,e:17,b:10,hab:'forest'},'Bufotes viridis':{x:51,y:110,h:22,d:1,e:16,b:5,hab:'city'},'Epidalea calamita':{x:52,y:110,h:22,d:0,e:15,b:5,hab:'sand'},
+'Hyla arborea':{x:54,y:112,h:18,d:1,e:17,b:-5,hab:'bush'},'Hyla orientalis':{x:54,y:112,h:18,d:1,e:17,b:-5,hab:'bush'},
+'Pelobates fuscus':{x:53,y:112,h:18,d:6,e:20,b:7,dome:13,hab:'sand'},'Pelobates vespertinus':{x:53,y:112,h:18,d:5,e:20,b:7,dome:2,hab:'steppe'},
+'Pelophylax ridibundus':{x:38,y:116,h:9,d:0,e:16,b:2,hab:'river'},'Pelophylax lessonae':{x:45,y:115,h:8,d:0,e:15,b:-3,hab:'pond'},'Pelophylax esculentus':{x:41,y:115,h:9,d:0,e:15,b:0,hab:'pond'},
+'Rana arvalis':{x:40,y:119,h:3,d:0,e:15,b:-2,hab:'bog'},'Rana temporaria':{x:50,y:112,h:20,d:0,e:15,b:4,hab:'forest'},'Rana dalmatina':{x:32,y:121,h:4,d:0,e:18,b:-5,hab:'leaves'}};
 const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
 const fir=(x,y,k)=>`<path d="M${x} ${y-70*k}l${16*k} ${28*k}h-${7*k}l${15*k} ${24*k}h-${18*k}v${18*k}h-${12*k}v-${18*k}h-${18*k}l${15*k}-${24*k}h-${7*k}z"/>`;
 const reed=(x,h)=>`<path d="M${x-2} 260q0-${h*.6} 3-${h}l3 0q-1 ${h*.5} 0 ${h}z"/><rect x="${x-3}" y="${252-h}" width="10" height="34" rx="5"/>`;
@@ -29,37 +29,47 @@ bog:grass([[18,60],[46,84],[262,90],[284,60],[236,46]])+`<path d="M60 236L66 40h
 bush:`<path d="M-4 70q120-40 190-10t130-30" fill="none" stroke="currentColor" stroke-width="7"/>`+[[30,44,-20],[70,74,160],[110,30,-10],[150,78,170],[196,44,10],[236,74,200],[270,30,20],[24,110,190]].map(([x,y,a])=>leaf(x,y,16,a)).join('')+reed(284,110)};
 let uid=0;
 export function side(id,bg){
- const a=A[id],s=S[id],n='fs'+uid++,ink=mix(mix(a.skin,'#10283f',.74),a.dark,.12),skin=a.skin,lite=mix(skin,a.belly,.5),shade=mix(skin,ink,.22);
- const {x,y,h}=s,ey=74-s.d,ex=104,r=s.e,pk=62-s.d*.6,B=s.b;
- // голова й тулуб
- const body=`M${x} ${y-h*.55}C${x+h*.35} ${y-h-9} 66 ${pk+14} 82 ${ey-r*.55}C88 ${ey-r-11} 118 ${ey-r-12} 124 ${ey-r*.2}${s.dome?`C130 ${ey-s.dome-5} 144 ${ey-s.dome+8} 150 ${84-B*.4}`:`C132 ${ey+3} 142 ${78-B*.3} 150 ${84-B*.4}`}C186 ${92-B} 226 ${126-B} 242 172C250 192 250 204 240 210L112 212C98 206 94 186 92 166C86 150 72 138 64 127C56 122 ${x+2} ${y+17} ${x} ${y+h*.45}Q${x-3} ${y} ${x} ${y-h*.55}z`;
- const under=`M${x+5} ${y+12}C76 ${y+20} 102 124 130 122C142 150 152 180 206 212L112 214C96 206 92 180 92 166C86 150 72 138 64 127z`;
- const thigh=`M240 158C220 130 182 138 174 168C170 190 192 206 216 209L248 210C260 196 258 174 240 158z`;
- const arm=`M122 138C142 128 162 148 156 172C152 188 140 192 138 206L112 207C112 190 124 182 123 166C122 154 114 150 122 138z`;
- const far=`M92 160C80 172 70 184 74 206L92 207C92 196 100 186 106 176z`;
- const O=(d,f,w=4.6)=>`<path d="${d}" fill="${ink}" stroke="${ink}" stroke-width="${w}" stroke-linejoin="round" transform="translate(.7 1)"/><path d="${d}" fill="${f}"/>`;
- const toes=(px,py,L,c)=>L.map(([tx,ty])=>`<path d="M${px} ${py}L${tx} ${ty}" stroke="${ink}" stroke-width="12"/>`).join('')+L.map(([tx,ty])=>`<path d="M${px} ${py}L${tx} ${ty}" stroke="${c}" stroke-width="7.5"/>`+(a.pads?`<circle cx="${tx}" cy="${ty}" r="6" fill="${c}" stroke="${ink}" stroke-width="2.2"/>`:'')).join('');
- const L=(d,w=1.8,o=1)=>`<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w}" opacity="${o}"/>`;
+ const a=A[id],s=S[id],n='fs'+uid++,ink=mix(mix(a.skin,'#123a5c',.72),'#0c2036',.25),skin=a.skin,lite=mix(skin,a.belly,.42),shade=mix(skin,ink,.2),G=`url(#${n}g)`;
+ const {x,y,h,d,e:r,b:B}=s,ey=84-d,top=70-d,NX=136,FX=76;
+ const head=`M62 86C56 95 ${x} ${y-h} ${x} ${y}C${x} ${y+h} 70 146 108 149C142 152 172 142 178 116C182 92 166 72 142 ${top}${s.dome?`Q108 ${top-s.dome*1.6} 80 ${top}`:`Q108 ${top+3} 80 ${top}`}z`;
+ const body=`M132 ${78-B*.3}C186 ${70-B} 240 ${108-B} 258 172C266 198 263 211 252 214L106 215C88 200 77 170 82 130z`;
+ const thigh=`M252 178C238 146 200 144 191 176C187 198 204 212 230 214L256 214C263 200 259 188 252 178z`;
+ const armN=`M140 150C154 168 154 190 134 208L170 210C206 190 206 158 180 140z`,armF=`M86 150C70 168 60 186 61 209L86 211C88 196 98 186 110 176z`;
+ const fN=[[116,212],[126,221],[148,225],[168,219]],fF=[[42,211],[46,220],[64,225],[80,219]],ft=[[176,213],[186,222],[206,225]];
+ // pass 0 = чорнило під контур, pass 1 = заливка. Контур лишається тільки по зовнішньому краю групи.
+ const P=(p,f,k)=>k?`<path d="${p}" fill="${f}"/>`:`<path d="${p}" fill="${ink}" stroke="${ink}" stroke-width="7.5"/>`;
+ const C=(cx,cy,rx,ry,f,k)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx+(k?0:3.7)}" ry="${ry+(k?0:3.7)}" fill="${k?f:ink}"/>`;
+ const T=(px,py,L,f,k)=>L.map(([tx,ty])=>`<path d="M${px} ${py}Q${(px+tx)/2} ${Math.min(py,ty)+1} ${tx} ${ty}" fill="none" stroke="${k?f:ink}" stroke-width="${k?9:16}"/>`+(a.pads?`<circle cx="${tx}" cy="${ty}" r="${k?6.2:9.600}" fill="${k?f:ink}"/>`:'')).join('');
+ const two=f=>f(0)+f(1),cheek=a.sac?.[0]==='cheeks',throat=a.sac?.[0]==='throat';
+ const L=(p,w=2.4,o=1)=>`<path d="${p}" fill="none" stroke="${ink}" stroke-width="${w}" opacity="${o}"/>`;
+ const mouth=`M${x+1} ${y+Math.min(h*.45,8)+2}C${x+14} ${y+20} 112 ${146} 162 118`,jaw=`${mouth}L178 116C172 142 142 152 108 149C70 146 ${x} ${y+h} ${x} ${y+4}z`;
+ const chest=`M84 134C78 170 90 200 106 216L176 216C150 200 142 176 168 138C142 154 104 152 84 134z`;
  let m='';
- const back=[[150,104,11],[178,116,13],[206,142,12],[168,144,10],[196,172,10],[132,112,7],[222,170,9],[150,128,7],[186,94,6]];
- if(a.blot)m+=back.slice(0,6).map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="${a.blot}" opacity=".8"/>`).join('');
- if(a.patch)m+=[...back,[86,82,8],[70,98,7],[112,104,9]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.72}" transform="rotate(${x*3} ${x} ${y})" fill="${a.patch}" stroke="${a.patchE}" stroke-width="1.6"/>`).join('');
- if(a.isle)m+=(a.small?back.flatMap(([x,y])=>[[x,y,6],[x+14,y+10,4]]):[...back,[84,90,7]].map(([x,y,r])=>[x,y,r*1.2])).map(([x,y,r])=>`<path transform="rotate(35 ${x} ${y})" d="M${x-r*1.4} ${y}q${r*.5}-${r*.9} ${r*1.4}-${r*.5}t${r*1.4}-${r*.1}q-${r*.2} ${r*.9}-${r*1.3} ${r*.8}t-${r*1.5}-${r*.2}" fill="${a.isle}"/>`).join('')+[[140,96],[164,128],[190,132],[212,160],[178,164],[96,104]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.3" fill="${a.dots}"/>`).join('');
- if(a.spot)m+=back.slice(0,a.few?5:9).map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r*(a.few?.6:.95)}" ry="${r*(a.few?.45:.65)}" transform="rotate(35 ${x} ${y})" fill="${a.spot}"/>`).join('');
- if(a.stripe)m+=`<path d="M${x+14} ${y-18}C80 ${ey-r+4} 130 ${ey-4} 152 ${89-B*.4}C186 ${98-B} 224 ${132-B} 238 176" fill="none" stroke="${a.stripe}" stroke-width="6"/>`;
- if(a.wart)m+=[...back,[164,100,0],[192,122,0],[214,152,0],[158,156,0],[182,180,0],[138,126,0],[206,188,0],[76,96,0],[116,112,0],[88,104,0]].slice(0,6+a.wart*4).map(([x,y],i)=>`<circle cx="${x+5}" cy="${y-3}" r="${3+i%3}" fill="${i%2&&a.wc||shade}"/><path d="M${x+2} ${y-3}a4 4 0 0 1 5-4" fill="none" stroke="#fff" stroke-width="1.2" opacity=".45"/>`).join('');
- if(a.mask)m+=`<path d="M${x+8} ${y-4}L${ex-r} ${ey+5}L${ex+r} ${ey+6}L148 ${y+3}Q146 ${y+17} 128 ${y+15}L${ex-4} ${ey+r+7}L${x+8} ${y+1}z" fill="${a.mask}"/>${a.tip<25?`<path d="M${x+8} ${y+6}Q94 ${y+12} 128 ${y+16}" fill="none" stroke="${a.lip}" stroke-width="4"/>`:''}`;
- if(a.line)m+=`<path d="M${x+8} ${y-7}L${ex-r} ${ey+6}M${ex+r} ${ey+6}C150 100 176 126 190 172" fill="none" stroke="${a.lineE}" stroke-width="10"/><path d="M${x+8} ${y-6}L${ex-r} ${ey+8}M${ex+r} ${ey+8}C150 104 174 130 188 174" fill="none" stroke="${a.line}" stroke-width="5.5"/>`;
- const ub=a.under?[[104,150,9],[112,176,9],[134,196,10],[160,200,10],[84,132,7],[152,178,7],[110,200,7]].map(([x,y,r])=>`<path d="M${x-r} ${y}q${r*.4}-${r*1.3} ${r*1.2}-${r*.6}t${r*.8} ${r*.8}t-${r} ${r*.7}t-${r}-${r*.9}" fill="${a.uc}"/>`).join('')+(a.under==='spots'?[[98,166],[124,186],[146,188],[96,140]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#eef"/>`).join(''):''):'';
- const eye=`<circle cx="${ex}" cy="${ey}" r="${r+5}" fill="${skin}"/><circle cx="${ex}" cy="${ey}" r="${r}" fill="${a.iris}" stroke="${ink}" stroke-width="3"/>${a.p==='ver'?`<ellipse cx="${ex}" cy="${ey}" rx="${r*.24}" ry="${r*.74}" fill="#0e1626"/>`:a.p==='tri'?`<path d="M${ex-r*.6} ${ey-r*.35}q${r*.6} ${r*.25} ${r*1.2} 0q-${r*.1} ${r*.7}-${r*.6} ${r*1.05}q-${r*.5}-${r*.35}-${r*.6}-${r*1.05}z" fill="#0e1626"/>`:`<ellipse cx="${ex}" cy="${ey+1}" rx="${r*.66}" ry="${r*.38}" fill="#0e1626"/>`}<circle cx="${ex-r*.34}" cy="${ey-r*.4}" r="${r*.2}" fill="#fff"/><path d="M${ex-r-3} ${ey-3}A${r+2} ${r+2} 0 0 1 ${ex+r+4} ${ey-2}" fill="none" stroke="${ink}" stroke-width="4.6"/>`;
- const ear=a.ear?`<circle cx="138" cy="${y+(a.mask?4:-6)}" r="${a.ear===2?10:8.500}" fill="${a.mask?mix(a.mask,skin,.35):shade}" stroke="${ink}" stroke-width="1.8"/>`:'';
- const par=a.par?`<ellipse cx="146" cy="93" rx="${a.par==='in'?18:23}" ry="10.500" transform="rotate(${a.par==='in'?16:26} 146 93)" fill="${mix(skin,'#ffffff',.12)}" stroke="${ink}" stroke-width="2"/>${[[136,89],[146,93],[156,99]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="${ink}"/>`).join('')}`:'';
- const sac=!a.sac?'':a.sac[0]==='throat'?`<circle cx="84" cy="${136+a.sac[2]*.35}" r="${a.sac[2]*.95}" fill="${a.sac[1]}" stroke="${ink}" stroke-width="3.2"/><path d="M${68} ${140+a.sac[2]*.2}q-2 12 7 19" fill="none" stroke="#fff" stroke-width="4" opacity=".55"/>`:`<circle cx="124" cy="${y+30}" r="${a.sac[2]*.9}" fill="${a.sac[1]}" stroke="${ink}" stroke-width="3.2"/><path d="M${114} ${y+20}q6-6 13-5" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>`;
- const band=a.spot||a.isle||a.mask||a.patch?[186,208,230].map(x=>`<path d="M${x} 136q-8 30 4 76" fill="none" stroke="${a.spot||a.isle||a.patch||a.mask}" stroke-width="7" opacity=".5"/>`).join(''):'';
- return `<svg class="side" viewBox="${bg?'0 0 300 260':'28 28 240 200'}" ${bg?'preserveAspectRatio="xMidYMax slice"':''} aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${bg?`<g class="hab" fill="currentColor" stroke="none">${HAB[s.hab]}</g><ellipse cx="156" cy="234" rx="116" ry="9" fill="currentColor" opacity=".1"/>`:''}<defs><linearGradient id="${n}g" x1="0" y1="0" x2=".25" y2="1"><stop offset=".25" stop-color="${skin}"/><stop offset="1" stop-color="${lite}"/></linearGradient><clipPath id="${n}b"><path d="${body}"/></clipPath><clipPath id="${n}t"><path d="${thigh}"/></clipPath></defs><g transform="${bg?`translate(150 226) scale(${.98*Math.min(1.02,a.k+.06)}) translate(-150 -218)`:''}">
-${toes(84,203,[[60,206],[64,214],[80,217]],shade)}${O(far,shade)}<ellipse cx="80" cy="${ey-2}" rx="${r*.8}" ry="${r+3}" fill="${shade}" stroke="${ink}" stroke-width="4"/>
-${O(body,`url(#${n}g)`,5.4)}<g clip-path="url(#${n}b)"><path d="${under}" fill="${a.belly}"/>${a.throat?`<ellipse cx="74" cy="126" rx="26" ry="17" transform="rotate(38 74 126)" fill="${a.throat}"/>`:''}${ub}${m}<path d="M240 120q16 60 0 100l-30 0q36-40 30-100" fill="${ink}" opacity=".12"/></g>
-${a.sac?.[0]==='cheeks'?'':sac}${par}${ear}${a.sac?.[0]==='cheeks'?sac:''}${L(`M${x+3} ${y+h*.45+3}C${x+26} ${y+14} 92 ${y+20} 124 ${y+8}`,3.2)}${L(`M124 ${y+8}q4-3 4-7`,2.4)}${L(`M${x+12} ${y+20}C84 ${y+30} 100 ${y+28} 114 ${y+22}`,1.4,.5)}<ellipse cx="${x+11}" cy="${y-h*.4-5}" rx="2.6" ry="1.8" fill="${ink}"/>
-${a.ear&&!a.mask?L(`M${ex+r+6} ${ey+6}C168 92 206 128 226 160`,2,.6):''}${L('M150 120q10 10 10 24',1.6,.6)}${L('M166 182q4 14 14 22',1.5,.5)}
-${toes(196,207,[[166,206],[168,215],[182,219]],lite)}${O(thigh,`url(#${n}g)`)}<g clip-path="url(#${n}t)">${band}</g>${L('M184 200q26 8 56 2',2,.7)}${L('M232 160q-18-14-34-4',1.4,.5)}
-${toes(124,204,[[98,205],[102,214],[118,219],[136,216]],lite)}${O(arm,`url(#${n}g)`)}${L('M146 156q2 14-6 24',1.5,.5)}${eye}</g></svg>`}
+ const back=[[188,104,11],[212,124,12],[234,154,11],[194,132,9],[218,150,8],[172,94,7],[204,100,6]],hd=[[106,90,7],[92,106,5],[120,110,5]];
+ const turn=(q,R)=>`rotate(${q} ${R})`;
+ if(a.blot)m+=[...back.slice(0,4),hd[0]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.6}" fill="${a.blot}" opacity=".75"/>`).join('');
+ if(a.patch)m+=[...back,...hd,[74,104,5],[158,112,7]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r*1.05}" ry="${r*.74}" transform="rotate(${x*3} ${x} ${y})" fill="${a.patch}"/>`).join('');
+ if(a.isle)m+=(a.small?back.flatMap(([x,y])=>[[x,y,5.5],[x+9,y+12,4]]).concat([[106,92,5]]):[...back.slice(0,5),hd[0]].map(([x,y,r])=>[x,y,r*1.15])).map(([x,y,r])=>`<path transform="rotate(38 ${x} ${y})" d="M${x-r*1.4} ${y}q${r*.5}-${r*.9} ${r*1.4}-${r*.5}t${r*1.4}-${r*.1}q-${r*.2} ${r*.9}-${r*1.3} ${r*.8}t-${r*1.5}-${r*.2}" fill="${a.isle}"/>`).join('')+[[178,108],[200,118],[222,138],[204,146],[92,96],[118,102]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.2" fill="${a.dots}"/>`).join('');
+ if(a.spot)m+=(a.few?back.slice(0,4):[...back,hd[2]]).map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="${r*(a.few?.6:.9)}" ry="${r*(a.few?.45:.62)}" transform="rotate(38 ${x} ${y})" fill="${a.spot}" opacity=".9"/>`).join('');
+ if(a.stripe)m+=`<path d="M${x+30} ${y-12}Q100 ${ey+16} 107 ${top-1}M146 ${80-B*.3}C188 ${80-B} 230 ${112-B} 250 172" fill="none" stroke="${a.stripe}" stroke-width="6"/>`;
+ if(a.wart)m+=[[180,100],[202,112],[224,136],[192,126],[214,148],[240,162],[108,92],[94,104],[122,106],[170,112],[206,132],[228,158],[84,112],[196,98],[160,126]].slice(0,3+a.wart*4).map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${2.6+i%3}" fill="${i%2&&a.wc||shade}"/>`).join('');
+ if(a.mask)m+=`<path d="M${x+22} ${y-12}L${NX-r-6} ${ey-4}V${ey+8}L${x+22} ${y-7}zM${NX+r-4} ${ey-4}Q178 ${ey+6} 178 120Q162 128 ${NX+4} ${ey+r+5}z" fill="${a.mask}" stroke="${a.mask}" stroke-width="3"/>`;
+ if(a.line)m+=`<path d="M${x+20} ${y-9}Q104 ${ey+10} ${NX-r} ${ey+3}M${NX+r} ${ey+10}C176 112 204 132 222 172" fill="none" stroke="${a.lineE}" stroke-width="9"/><path d="M${x+20} ${y-8}Q104 ${ey+12} ${NX-r} ${ey+5}M${NX+r} ${ey+12}C174 114 202 136 220 174" fill="none" stroke="${a.line}" stroke-width="5"/>`;
+ const ub=a.under?[[98,166,9],[120,176,10],[106,196,9],[132,196,9],[146,172,6],[118,154,5],[96,146,6]].map(([x,y,r])=>`<path d="M${x-r} ${y}q${r*.4}-${r*1.3} ${r*1.2}-${r*.6}t${r*.8} ${r*.8}t-${r} ${r*.7}t-${r}-${r*.9}" fill="${a.uc}"/>`).join('')+(a.under==='spots'?[[110,164],[94,182],[122,190],[138,182]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#eef"/>`).join(''):''):'';
+ const R=a.sac?.[2]||0,sac=throat?`<ellipse cx="98" cy="${142+R*.5}" rx="${R}" ry="${R*.92}" fill="url(#${n}s)"/>`:'';
+ const pup=(cx,cy,rr,w)=>a.p==='ver'?`<ellipse cx="${cx}" cy="${cy}" rx="${rr*.24*w}" ry="${rr*.74}" fill="#0e1a2b"/>`:a.p==='tri'?`<path d="M${cx-rr*.6*w} ${cy-rr*.35}q${rr*.6*w} ${rr*.25} ${rr*1.2*w} 0q-${rr*.1} ${rr*.7}-${rr*.6*w} ${rr*1.05}q-${rr*.5*w}-${rr*.35}-${rr*.6*w}-${rr*1.05}z" fill="#0e1a2b"/>`:`<ellipse cx="${cx}" cy="${cy+1}" rx="${rr*.66*w}" ry="${rr*.38}" fill="#0e1a2b"/>`;
+ const eyes=`<ellipse cx="${FX-2}" cy="${ey}" rx="${r*.62}" ry="${r*.92}" fill="${a.iris}" stroke="${ink}" stroke-width="3"/>${pup(FX-4,ey,r*.95,.62)}<circle cx="${FX-r*.3-3}" cy="${ey-r*.4}" r="${r*.15}" fill="#fff"/><circle cx="${NX}" cy="${ey}" r="${r}" fill="${a.iris}" stroke="${ink}" stroke-width="3.4"/>${pup(NX-2,ey,r,1)}<circle cx="${NX-r*.4}" cy="${ey-r*.42}" r="${r*.2}" fill="#fff"/>`;
+ const bumps=k=>C(NX+1,ey,r+6,r+6,G,k)+C(FX-1,ey,r*.62+5,r+5,G,k);
+ const ear=a.ear?`<ellipse cx="170" cy="${ey+23}" rx="${a.ear===2?8:6.500}" ry="${a.ear===2?10:8.500}" fill="${a.mask?mix(a.mask,skin,.35):shade}"/>`:'';
+ const par=a.par?`<ellipse cx="178" cy="${ey+12}" rx="${a.par==='in'?15:20}" ry="10" transform="rotate(34 178 ${ey+12})" fill="${mix(skin,'#ffffff',.2)}"/>${[[169,6],[178,12],[187,18]].map(([X,q])=>`<circle cx="${X}" cy="${ey+q}" r="1.500" fill="${shade}"/>`).join('')}`:'';
+ const band=a.spot||a.isle||a.mask||a.patch?[212,236].map(x=>`<path d="M${x} 150q-5 18 0 34" fill="none" stroke="${a.spot||a.isle||a.patch||a.mask}" stroke-width="7" opacity=".4"/>`).join(''):'';
+ const cs=k=>cheek?C(x+9,y+22,R*.62,R*.68,a.sac[1],k):'';
+ return `<svg class="side" viewBox="${bg?'0 0 300 260':'28 44 244 188'}" ${bg?'preserveAspectRatio="xMidYMax slice"':''} aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${bg?`<g class="hab" fill="currentColor" stroke="none">${HAB[s.hab]}</g><ellipse cx="154" cy="234" rx="118" ry="9" fill="currentColor" opacity=".1"/>`:''}<defs><linearGradient id="${n}g" gradientUnits="userSpaceOnUse" x1="120" y1="60" x2="140" y2="222"><stop offset=".3" stop-color="${skin}"/><stop offset="1" stop-color="${lite}"/></linearGradient>${throat?`<radialGradient id="${n}s" cx=".38" cy=".35" r=".75"><stop offset="0" stop-color="${mix(a.sac[1],'#ffffff',.45)}"/><stop offset=".55" stop-color="${a.sac[1]}"/><stop offset="1" stop-color="${mix(a.sac[1],ink,.3)}"/></radialGradient>`:''}<clipPath id="${n}b"><path d="${body}"/><path d="${head}"/></clipPath><clipPath id="${n}t"><path d="${thigh}"/></clipPath></defs><g transform="${bg?`translate(150 228) scale(${Math.min(1.02,a.k+.06)}) translate(-152 -222)`:''}">
+${two(k=>P(armF,shade,k)+T(70,209,fF,shade,k))}
+${two(k=>cs(k)+P(body,G,k)+P(thigh,G,k)+T(232,212,ft,lite,k)+(throat?C(98,142+R*.5,R,R*.92,a.sac[1],k):'')+P(head,G,k)+bumps(k))}
+<g clip-path="url(#${n}b)"><path d="${chest}" fill="${a.belly}"/>${ub}<path d="M82 136Q120 164 156 144Q150 160 146 166Q112 172 84 154z" fill="${ink}" opacity=".13"/></g>${sac}<path d="${head}" fill="${G}"/><g clip-path="url(#${n}b)"><path d="${jaw}" fill="${a.throat||mix(a.belly,a.lip,.5)}"/>${m}</g>${bumps(1)}
+${L(`M${x} ${y}C${x} ${y+h} 70 146 108 149C138 151 164 144 174 128`,2.8,.8)}${L(mouth,3.6)}${L('M162 118q6-3 7-9',2.8)}
+${par}${ear}
+<ellipse cx="${x+21}" cy="${y-10}" rx="2.600" ry="1.800" fill="${ink}"/><ellipse cx="${x+8}" cy="${y-Math.min(h*.6,10)}" rx="1.800" ry="1.600" fill="${ink}"/>${eyes}
+<path d="${thigh}" fill="${G}"/><g clip-path="url(#${n}t)">${band}</g>${T(232,212,ft,lite,1)}${L('M246 168C232 148 201 148 193 174C189 192 198 204 212 209',4.2)}
+${T(150,208,fN,lite,0)}${L('M190 150C206 164 202 192 170 210M147 162C154 178 150 194 134 208',7.5)}<path d="${armN}" fill="${G}"/>${T(150,208,fN,lite,1)}<path d="M136 204Q152 198 170 205L166 212L138 212z" fill="${lite}"/>${cheek?`<circle cx="172" cy="130" r="${R*.8}" fill="${a.sac[1]}"/><path d="M${172-R*.5} ${130+R*.45}a${R*.7} ${R*.7} 0 0 0 ${R*1.1}-.4" fill="none" stroke="${ink}" stroke-width="3" opacity=".25"/>`:''}</g></svg>`}
