@@ -55,7 +55,7 @@ dialog form{position:sticky;top:0;text-align:right;z-index:2;margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-height:640px){.pond{height:220px}.deep{min-height:160px}h1{font-size:23px}}
 
-.scene{position:absolute;inset:0;width:100%;height:100%}
+.top{position:relative;z-index:1}.scene{overflow:visible;position:absolute;inset:0;width:100%;height:100%}
 .moon{position:absolute;z-index:2;right:12px;top:calc(8px + env(safe-area-inset-top));width:48px;height:48px;display:grid;place-items:center}
 main.listen{position:relative}.top h1{padding:0 40px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px}
