@@ -38,10 +38,10 @@ main.listen{overflow:hidden;padding-inline:0;padding-bottom:calc(64px + env(safe
 .heard span{background:var(--leaf);color:var(--dusk);font-weight:600;padding:4px 14px;border-radius:18px;animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
 @keyframes pop{from{scale:.5}}
 /* result & frogs */
-.portrait{border-radius:28px 28px 90px 90px;background:var(--reed);overflow:hidden;padding:24px 24px 0}
+.portrait{border-radius:28px;background:var(--reed);overflow:hidden;padding:24px 24px 0}
 .portrait svg{display:block;width:100%;max-height:240px}
 .row{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:center;text-align:left;padding:12px 0;width:100%;border-bottom:1px solid var(--reed)}
-.row .pic{background:var(--reed);border-radius:20px 20px 38px 38px;overflow:hidden;padding:9px 7px 0}.row svg{display:block;width:100%}
+.row .pic{background:var(--reed);border-radius:20px;overflow:hidden;padding:9px 7px 0}.row svg{display:block;width:100%}
 .row small{color:var(--mute);font-size:15px;display:block}
 .stack{display:grid;gap:12px}
 .season{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;text-align:center;font-size:12px;color:var(--mute)}
@@ -60,7 +60,7 @@ dialog form{position:sticky;top:0;text-align:right;z-index:2;margin-bottom:8px}
 main.listen{position:relative}.top h1{padding:0 40px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px 14px}
 .tile{text-align:left;display:grid;gap:8px;align-content:start;min-width:0}
-.tile .pic,.shot{display:block;aspect-ratio:1/1;border-radius:24px 24px 56px 56px;overflow:hidden;background:var(--reed)}
+.tile .pic,.shot{display:block;aspect-ratio:1/1;border-radius:24px;overflow:hidden;background:var(--reed)}
 .tile .pic{display:flex;align-items:flex-end;padding:0 10px}.tile .pic.ph{padding:0}
 .tile svg{width:100%;display:block}.pic img,.shot img{width:100%;height:100%;object-fit:cover;display:block}
 .tile h3{font-size:14px;overflow-wrap:anywhere}.tile small{color:var(--mute);font-size:14px}
