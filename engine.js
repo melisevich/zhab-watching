@@ -1,3 +1,4 @@
+import {validate} from './regions.js';
 import {SPECIES} from './species.js';
 export const RATE=48000, WIN=RATE*3;
 let model,labels,T,loading;
@@ -20,7 +21,7 @@ export async function classify(win){
 }
 export class Tally{constructor(){this.m=new Map()}
  add(ds){for(const d of ds){const e=this.m.get(d.id)||{id:d.id,hits:0,best:0};e.hits++;e.best=Math.max(e.best,d.score);this.m.set(d.id,e)}}
- top(){return [...this.m.values()].sort((a,b)=>b.hits-a.hits).slice(0,3).map(e=>({id:e.id,sure:e.hits>=3}))}}
+ top(ob){return validate([...this.m.values()].sort((a,b)=>b.hits-a.hits).map(e=>({id:e.id,sure:e.hits>=3})),ob).slice(0,3)}}
 export async function resample(x,from){if(from===RATE)return x;
  const c=new OfflineAudioContext(1,Math.round(x.length*RATE/from),RATE),b=c.createBuffer(1,x.length,from);b.copyToChannel(x,0);
  const s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start();return (await c.startRendering()).getChannelData(0)}

@@ -1,0 +1,10 @@
+import {OBL,fit,validate} from './regions.js';import {SPECIES} from './species.js';import {PATHS} from './map-data.js';import assert from 'assert';
+assert.deepEqual(Object.keys(OBL).sort(),Object.keys(PATHS).sort());assert.equal(Object.keys(SPECIES).length,15);
+for(const id in SPECIES)for(const o in OBL)assert([0,1,2].includes(fit(id,o)),id+o);
+for(const id in SPECIES)assert(Object.keys(OBL).some(o=>fit(id,o)===2),id);
+const v=(a,o)=>validate(a.map(id=>({id})),o).map(x=>[x.id,x.fit,x.was]);
+assert.deepEqual(v(['Bombina variegata','Bufotes viridis'],'kharkiv'),[['Bufotes viridis',2,undefined],['Bombina variegata',0,undefined]]);
+assert.deepEqual(v(['Hyla orientalis'],'zakarpattia'),[['Hyla arborea',2,'Hyla orientalis']]);
+assert.deepEqual(v(['Pelobates fuscus'],'luhansk'),[['Pelobates vespertinus',2,'Pelobates fuscus']]);
+assert.deepEqual(v(['Rana dalmatina'],''),[['Rana dalmatina',null,undefined]]);
+for(const o in OBL)console.log(OBL[o],Object.keys(SPECIES).filter(i=>fit(i,o)===2).length);

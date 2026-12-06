@@ -15,6 +15,7 @@
 
 - AnuraSearch: Strus et al., 2026, https://doi.org/10.5281/zenodo.17736510, CC BY 4.0
 - BirdNET 2.4: Cornell Lab of Ornithology, Chemnitz University of Technology, CC BY-NC-SA 4.0. Тому застосунок некомерційний.
+- Мапа: @svg-maps/ukraine, CC BY 4.0
 - LiteRT.js: Apache 2.0. Шрифти Unbounded та Onest: OFL.
 
 Тексти карток видів у `species.js` є чернеткою і потребують перевірки герпетологом.
