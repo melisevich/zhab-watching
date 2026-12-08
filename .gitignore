@@ -1,0 +1,22 @@
+# Системні файли
+.DS_Store
+Thumbs.db
+
+# Редактори
+.vscode/
+.idea/
+
+# Інструменти розробки
+node_modules/
+__pycache__/
+*.log
+
+# Секрети
+.env
+.env.*
+
+# Особисті копії журналу (фото, звуки, нотатки)
+zhab-zhurnal-*.json
+
+# Архіви моделі: у репозиторій кладемо лише model/AnuraSearch.tflite та AnuraSearch_Labels.txt
+*.zip
