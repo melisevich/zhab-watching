@@ -1,0 +1,11 @@
+Bombina bombina_Fire-Bellied Toad
+Bombina variegata_Yellow-Bellied Toad
+Bufo bufo_Common toad
+Bufotes viridis_European green toad
+Hyla orientalis_Eastern Tree Frog
+Pelobates fuscus_Common Spadefoot
+Pelophylax lessonae_Pool Frog
+Pelophylax ridibundus_Marsh Frog
+Rana arvalis_Moor Frog
+Rana dalmatina_Agile Frog
+Rana temporaria_Common Frog

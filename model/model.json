@@ -1,1 +1,1 @@
-{"ready": false, "file": "model/AnuraSearch.tflite", "labels": "model/AnuraSearch_Labels.txt"}
+{"ready": true, "file": "model/AnuraSearch.tflite", "labels": "model/AnuraSearch_Labels.txt"}
